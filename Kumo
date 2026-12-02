@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TeraBox Cloud - سحابة التخزين الذكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --sidebar: #0f172a;
+      --panel: #162033;
+      --panel-hover: #1e293b;
+      --border: #26334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-2: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font: 'Cairo', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow: hidden;
+    }
+
+    .layout {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 245px;
+      background: var(--sidebar);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 14px;
+      flex-shrink: 0;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: var(--font);
+      text-align: right;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: rgba(14, 165, 233, 0.16);
+      color: #38bdf8;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .count-pill {
+      font-size: 0.74rem;
+      background: var(--panel);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .storage-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .storage-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .storage-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .storage-fill {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .storage-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100dvh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--panel-hover);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border: none;
+      color: #fff;
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      border: none;
+      color: #fff;
+    }
+
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .crumb {
+      cursor: pointer;
+      color: #38bdf8;
+    }
+
+    .crumb.current {
+      color: var(--text);
+      cursor: default;
+    }
+
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Dropzone & Files Area */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      position: relative;
+    }
+
+    .drop-banner {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+      background: rgba(22, 32, 51, 0.45);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .drop-banner.dragover {
+      border-color: var(--primary);
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--text);
+    }
+
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .files-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .file-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .file-card:hover {
+      border-color: var(--primary);
+      background: var(--panel-hover);
+      transform: translateY(-2px);
+    }
+
+    .files-grid.list-view .file-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 10px 14px;
+    }
+
+    .thumb {
+      width: 100%;
+      height: 110px;
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .files-grid.list-view .thumb {
+      width: 42px;
+      height: 42px;
+      font-size: 1.35rem;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .file-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .files-grid.list-view .card-actions {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal.large {
+      max-width: 760px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.85rem;
+    }
+
+    .share-link-box {
+      display: flex;
+      gap: 6px;
+    }
+
+    .share-link-box input {
+      flex: 1;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .preview-body {
+      max-height: 65dvh;
+      overflow: auto;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .preview-body img, .preview-body video {
+      max-width: 100%;
+      max-height: 60dvh;
+      border-radius: 8px;
+    }
+
+    .preview-body iframe {
+      width: 100%;
+      height: 60dvh;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        transform: translateX(100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-badge">☁️</div>
+        <span>TeraBox Cloud</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-left">📁 جميع الملفات</span>
+          <span class="count-pill" id="cntAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="image">
+          <span class="nav-left">🖼️ الصور</span>
+          <span class="count-pill" id="cntImage">0</span>
+        </button>
+        <button class="nav-item" data-filter="video">
+          <span class="nav-left">🎬 الفيديوهات</span>
+          <span class="count-pill" id="cntVideo">0</span>
+        </button>
+        <button class="nav-item" data-filter="doc">
+          <span class="nav-left">📄 المستندات و PDF</span>
+          <span class="count-pill" id="cntDoc">0</span>
+        </button>
+        <button class="nav-item" data-filter="star">
+          <span class="nav-left">⭐ المفضلة</span>
+          <span class="count-pill" id="cntStar">0</span>
+        </button>
+        <button class="nav-item" data-filter="trash">
+          <span class="nav-left">🗑️ سلة المحذوفات</span>
+          <span class="count-pill" id="cntTrash">0</span>
+        </button>
+      </nav>
+
+      <div class="storage-box">
+        <div class="storage-head">
+          <span>المساحة السحابية</span>
+          <span id="storagePercent">0%</span>
+        </div>
+        <div class="storage-bar">
+          <div class="storage-fill" id="storageFill"></div>
+        </div>
+        <div class="storage-sub" id="storageText">0 MB مستخدم من 1024 GB (1 TB)</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="btnMenu">☰</button>
+          <div class="search-wrap">
+            <input type="text" id="searchInput" placeholder="ابحث في ملفاتك السحابية..." />
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="primary" id="btnUpload">⬆️ رفع ملفات</button>
+          <button class="btn" id="btnNewFolder">📁 مجلد جديد</button>
+        </div>
+      </header>
+
+      <div class="subbar">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+        <div class="view-controls">
+          <button class="btn" id="btnGridView">⊞ شبكة</button>
+          <button class="btn" id="btnListView">☰ قائمة</button>
+        </div>
+      </div>
+
+      <section class="content-area" id="contentArea">
+        <div class="drop-banner" id="dropBanner">
+          اسحب وأفلت الصور أو ملفات PDF أو أي ملفات هنا لرفعها فوراً إلى السحابة
+        </div>
+        <div class="files-grid" id="filesGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>🔗 مشاركة الملف عبر رابط سحابي</span>
+        <button class="icon-btn" onclick="closeModal('shareModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>اسم العنصر</label>
+        <input type="text" id="shareItemName" readonly />
+      </div>
+      <div class="field">
+        <label>كلمة مرور الحماية (اختياري)</label>
+        <input type="text" id="sharePassword" placeholder="اتركه فارغاً للوصول المباشر" />
+      </div>
+      <div class="field">
+        <label>صلاحية الرابط</label>
+        <select id="shareExpiry">
+          <option value="7">7 أيام</option>
+          <option value="30">30 يوماً</option>
+          <option value="forever">دائم</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>رابط المشاركة المباشر</label>
+        <div class="share-link-box">
+          <input type="text" id="shareUrl" readonly />
+          <button class="btn primary" id="btnCopyShare">نسخ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal large">
+      <div class="modal-head">
+        <span id="previewTitle">معاينة الملف</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn primary" id="btnDownloadPreview">⬇️ تنزيل</button>
+          <button class="icon-btn" onclick="closeModal('previewModal')">✕</button>
+        </div>
+      </div>
+      <div class="preview-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="filePicker" multiple style="display:none;" />
+
+  <script>
+    const STORAGE_KEY = "terabox_clone_items_v1";
+    const MAX_STORAGE_BYTES = 1024 * 1024 * 1024 * 1024; // 1 TB
+
+    const defaultItems = [
+      {
+        id: "f_manga",
+        name: "مجلد المانجو المترجمة",
+        type: "folder",
+        category: "folder",
+        size: 0,
+        parentId: null,
+        starred: true,
+        trashed: false,
+        date: "2026-12-01"
+      },
+      {
+        id: "f_backup",
+        name: "نسخ احتياطي للهاتف",
+        type: "folder",
+        category: "folder",
+        size: 0,
+        parentId: null,
+        starred: false,
+        trashed: false,
+        date: "2026-11-28"
+      },
+      {
+        id: "item_guide",
+        name: "دليل_الاستخدام_السحابي.txt",
+        type: "text/plain",
+        category: "doc",
+        size: 14200,
+        parentId: null,
+        starred: true,
+        trashed: false,
+        date: "2026-12-02",
+        content: "مرحباً بك في سحابة TeraBox Cloud!\nيمكنك رفع ملفاتك، إنشاء مجلدات، مشاركة الروابط بكلمة مرور، ومعاينة الصور وملفات PDF مباشرة من المتصفح."
+      }
+    ];
+
+    let state = {
+      items: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultItems,
+      filter: "all",
+      currentFolderId: null,
+      search: "",
+      view: "grid",
+      previewItem: null
+    };
+
+    const el = {
+      sidebar: document.getElementById("sidebar"),
+      btnMenu: document.getElementById("btnMenu"),
+      searchInput: document.getElementById("searchInput"),
+      btnUpload: document.getElementById("btnUpload"),
+      btnNewFolder: document.getElementById("btnNewFolder"),
+      filePicker: document.getElementById("filePicker"),
+      breadcrumbs: document.getElementById("breadcrumbs"),
+      filesGrid: document.getElementById("filesGrid"),
+      dropBanner: document.getElementById("dropBanner"),
+      btnGridView: document.getElementById("btnGridView"),
+      btnListView: document.getElementById("btnListView"),
+      toast: document.getElementById("toast")
+    };
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+      } catch (e) {
+        showToast("تنبيه: مساحة التخزين المؤقت للمتصفح ممتلئة للملفات الكبيرة جداً");
+      }
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.remove("show"), 2500);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "مجلد";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i++;
+      }
+      return val.toFixed(i === 0 ? 0 : 1) + " " + units[i];
+    }
+
+    function detectCategory(mime, name) {
+      if (mime.startsWith("image/")) return "image";
+      if (mime.startsWith("video/")) return "video";
+      if (mime.includes("pdf") || mime.startsWith("text/") || /\.(pdf|doc|docx|txt|zip|rar)$/i.test(name)) return "doc";
+      return "doc";
+    }
+
+    function getIcon(item) {
+      if (item.type === "folder") return "📁";
+      if (item.category === "image") return "🖼️";
+      if (item.category === "video") return "🎬";
+      if (item.name.toLowerCase().endsWith(".pdf")) return "📕";
+      return "📄";
+    }
+
+    function updateCountersAndStorage() {
+      const active = state.items.filter((x) => !x.trashed);
+      document.getElementById("cntAll").textContent = active.length;
+      document.getElementById("cntImage").textContent = active.filter((x) => x.category === "image").length;
+      document.getElementById("cntVideo").textContent = active.filter((x) => x.category === "video").length;
+      document.getElementById("cntDoc").textContent = active.filter((x) => x.category === "doc").length;
+      document.getElementById("cntStar").textContent = active.filter((x) => x.starred).length;
+      document.getElementById("cntTrash").textContent = state.items.filter((x) => x.trashed).length;
+
+      const usedBytes = active.reduce((acc, item) => acc + (item.size || 0), 0);
+      const pct = Math.min(100, (usedBytes / MAX_STORAGE_BYTES) * 100);
+      document.getElementById("storagePercent").textContent = pct < 0.1 && usedBytes > 0 ? "0.1%" : pct.toFixed(1) + "%";
+      document.getElementById("storageFill").style.width = Math.max(usedBytes > 0 ? 2 : 0, pct) + "%";
+      document.getElementById("storageText").textContent = `${formatSize(usedBytes)} مستخدم من 1024 GB (1 TB)`;
+    }
+
+    function renderBreadcrumbs() {
+      const chain = [];
+      let currId = state.currentFolderId;
+      while (currId) {
+        const folder = state.items.find((x) => x.id === currId);
+        if (!folder) break;
+        chain.unshift(folder);
+        currId = folder.parentId;
+      }
+
+      const rootLabel = {
+        all: "سحابتي (1 TB)",
+        image: "الصور",
+        video: "الفيديوهات",
+        doc: "المستندات و PDF",
+        star: "المفضلة",
+        trash: "سلة المحذوفات"
+      }[state.filter] || "سحابتي";
+
+      let html = `<span class="crumb ${chain.length === 0 ? "current" : ""}" onclick="navigateFolder(null)">${rootLabel}</span>`;
+      chain.forEach((f, idx) => {
+        const isLast = idx === chain.length - 1;
+        html += ` <span>/</span> <span class="crumb ${isLast ? "current" : ""}" onclick="navigateFolder('${f.id}')">${f.name}</span>`;
+      });
+      el.breadcrumbs.innerHTML = html;
+    }
+
+    function navigateFolder(folderId) {
+      state.currentFolderId = folderId;
+      render();
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return state.items.filter((item) => {
+        if (state.filter === "trash") {
+          if (!item.trashed) return false;
+        } else {
+          if (item.trashed) return false;
+        }
+
+        if (q) {
+          return item.name.toLowerCase().includes(q);
+        }
+
+        if (state.filter === "all") {
+          return item.parentId === state.currentFolderId;
+        }
+        if (state.filter === "star") return item.starred;
+        if (state.filter === "trash") return item.trashed;
+        return item.category === state.filter;
+      });
+    }
+
+    function render() {
+      updateCountersAndStorage();
+      renderBreadcrumbs();
+      el.filesGrid.className = "files-grid" + (state.view === "list" ? " list-view" : "");
+
+      const list = getFilteredItems();
+      if (!list.length) {
+        el.filesGrid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">لا توجد عناصر في هذا القسم حالياً</div>`;
+        return;
+      }
+
+      el.filesGrid.innerHTML = "";
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "file-card";
+
+        const thumbHtml = (item.category === "image" && item.dataUrl)
+          ? `<img src="${item.dataUrl}" alt="" />`
+          : `<span>${getIcon(item)}</span>`;
+
+        card.innerHTML = `
+          <div class="thumb">${thumbHtml}</div>
+          <div class="file-info">
+            <div class="file-name" title="${item.name}">${item.name}</div>
+            <div class="file-meta">
+              <span>${formatSize(item.size)}</span>
+              <span>•</span>
+              <span>${item.date}</span>
+            </div>
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            ${item.trashed
+              ? `<button class="icon-btn" onclick="restoreItem('${item.id}')">↩️ استعادة</button>
+                 <button class="icon-btn" onclick="deletePermanent('${item.id}')">❌ حذف نهائي</button>`
+              : `<button class="icon-btn" onclick="toggleStar('${item.id}')">${item.starred ? "⭐" : "☆"}</button>
+                 <button class="icon-btn" onclick="openShare('${item.id}')">🔗 مشاركة</button>
+                 <button class="icon-btn" onclick="moveToTrash('${item.id}')">🗑️</button>`
+            }
+          </div>
+        `;
+
+        card.onclick = () => {
+          if (item.trashed) return;
+          if (item.type === "folder") {
+            state.filter = "all";
+            document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+            navigateFolder(item.id);
+          } else {
+            openPreview(item);
+          }
+        };
+
+        el.filesGrid.appendChild(card);
+      });
+    }
+
+    function toggleStar(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      item.starred = !item.starred;
+      saveItems();
+      render();
+      showToast(item.starred ? "تمت الإضافة إلى المفضلة" : "تمت الإزالة من المفضلة");
+    }
+
+    function moveToTrash(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      item.trashed = true;
+      saveItems();
+      render();
+      showToast("تم النقل إلى سلة المحذوفات");
+    }
+
+    function restoreItem(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      item.trashed = false;
+      saveItems();
+      render();
+      showToast("تمت استعادة العنصر");
+    }
+
+    function deletePermanent(id) {
+      state.items = state.items.filter((x) => x.id !== id);
+      saveItems();
+      render();
+      showToast("تم الحذف نهائياً");
+    }
+
+    function openShare(id) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("shareItemName").value = item.name;
+      document.getElementById("sharePassword").value = "";
+      const code = btoa(encodeURIComponent(item.id)).replace(/=/g, "");
+      document.getElementById("shareUrl").value = `${location.origin}${location.pathname}#share=${code}`;
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function openPreview(item) {
+      state.previewItem = item;
+      document.getElementById("previewTitle").textContent = item.name;
+      const body = document.getElementById("previewBody");
+
+      if (item.category === "image" && item.dataUrl) {
+        body.innerHTML = `<img src="${item.dataUrl}" alt="${item.name}" />`;
+      } else if (item.category === "video" && item.dataUrl) {
+        body.innerHTML = `<video src="${item.dataUrl}" controls></video>`;
+      } else if (item.name.toLowerCase().endsWith(".pdf") && item.dataUrl) {
+        body.innerHTML = `<iframe src="${item.dataUrl}"></iframe>`;
+      } else if (item.content) {
+        body.innerHTML = `<pre style="text-align:right; white-space:pre-wrap; font-family:var(--font); margin:0;">${item.content}</pre>`;
+      } else {
+        body.innerHTML = `<div style="padding:24px;"><h3>${getIcon(item)} ${item.name}</h3><p style="color:var(--muted);">الحجم: ${formatSize(item.size)} — جاهز للتنزيل أو المشاركة</p></div>`;
+      }
+
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function handleFilesUpload(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        let dataUrl = null;
+        if (file.size <= 3.5 * 1024 * 1024) {
+          dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          });
+        }
+
+        state.items.unshift({
+          id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          category: detectCategory(file.type || "", file.name),
+          size: file.size,
+          parentId: state.filter === "all" ? state.currentFolderId : null,
+          starred: false,
+          trashed: false,
+          date: new Date().toISOString().slice(0, 10),
+          dataUrl
+        });
+      }
+
+      saveItems();
+      render();
+      showToast(`تم رفع ${files.length} ملف بنجاح`);
+    }
+
+    // Events
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        state.currentFolderId = null;
+        el.sidebar.classList.remove("open");
+        render();
+      };
+    });
+
+    el.btnMenu.onclick = () => el.sidebar.classList.toggle("open");
+    el.searchInput.oninput = (e) => {
+      state.search = e.target.value;
+      render();
+    };
+
+    el.btnUpload.onclick = () => el.filePicker.click();
+    el.filePicker.onchange = (e) => {
+      handleFilesUpload(e.target.files);
+      e.target.value = "";
+    };
+
+    el.btnNewFolder.onclick = () => {
+      const name = prompt("أدخل اسم المجلد الجديد:", "مجلد جديد");
+      if (!name || !name.trim()) return;
+      state.items.unshift({
+        id: "folder_" + Date.now(),
+        name: name.trim(),
+        type: "folder",
+        category: "folder",
+        size: 0,
+        parentId: state.filter === "all" ? state.currentFolderId : null,
+        starred: false,
+        trashed: false,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveItems();
+      render();
+      showToast("تم إنشاء المجلد");
+    };
+
+    el.btnGridView.onclick = () => {
+      state.view = "grid";
+      render();
+    };
+
+    el.btnListView.onclick = () => {
+      state.view = "list";
+      render();
+    };
+
+    document.getElementById("btnCopyShare").onclick = () => {
+      const url = document.getElementById("shareUrl").value;
+      const pass = document.getElementById("sharePassword").value.trim();
+      const text = pass ? `${url}\nكلمة المرور: ${pass}` : url;
+      navigator.clipboard?.writeText(text);
+      showToast("تم نسخ رابط المشاركة");
+    };
+
+    document.getElementById("btnDownloadPreview").onclick = () => {
+      const item = state.previewItem;
+      if (!item) return;
+      const a = document.createElement("a");
+      a.download = item.name;
+      if (item.dataUrl) {
+        a.href = item.dataUrl;
+      } else {
+        const blob = new Blob([item.content || item.name], { type: "text/plain;charset=utf-8" });
+        a.href = URL.createObjectURL(blob);
+      }
+      a.click();
+    };
+
+    el.dropBanner.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      el.dropBanner.classList.add("dragover");
+    });
+
+    el.dropBanner.addEventListener("dragleave", () => {
+      el.dropBanner.classList.remove("dragover");
+    });
+
+    el.dropBanner.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.dropBanner.classList.remove("dragover");
+      handleFilesUpload(e.dataTransfer.files);
+    });
+
+    render();
+  </script>
+</body>
+</html>
